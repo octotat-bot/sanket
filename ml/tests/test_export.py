@@ -1,6 +1,8 @@
 """ONNX export + parity on a tiny synthetic-trained model (training env: torch + onnxruntime)."""
 
+import hashlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -8,10 +10,13 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
+from sanket.data.keypoint_index import load_split_index  # noqa: E402
+from sanket.data.splits import load_label_map  # noqa: E402
 from sanket.data.synthetic import synthetic_dataset  # noqa: E402
 from sanket.evaluate import load_best  # noqa: E402
 from sanket.export.onnx_export import export_onnx, labels_sha256, parity, quantize_int8  # noqa: E402
 from sanket.keypoints.features import FeatureSpec  # noqa: E402
+from sanket.paths import REPO_ROOT  # noqa: E402
 from sanket.train import TrainConfig, featurize, train  # noqa: E402
 
 
@@ -79,3 +84,38 @@ def test_calibration_refuses_a_degenerate_fit_on_a_perfect_val_set() -> None:
     assert (logits.argmax(1) == y).all()
     c = calibrate(logits, y)
     assert c["temperature"] == 1.0 and not c["fitted"] and c["val_errors"] == 0
+
+
+@pytest.mark.skipif(os.environ.get("SANKET_SHIPPED_PARITY") != "1", reason="make verify-shipped")
+def test_shipped_include50_parity() -> None:
+    """Replay the full official split against the exact model files served by the app."""
+    assets = REPO_ROOT / "web/public/models"
+    meta = json.loads((assets / "include50.labels.json").read_text())
+    report = json.loads((REPO_ROOT / "reports/export_include50.json").read_text())
+    run = REPO_ROOT / "ml/runs" / report["run_dir"]
+    assert meta["train_git_sha"] == (run / "git_sha.txt").read_text().strip()
+    label_map = load_label_map("include50")
+    assert meta["labels"] == sorted(label_map, key=label_map.__getitem__)
+    fp32, int8 = (assets / meta["files"][kind] for kind in ("fp32", "int8"))
+    for path in (fp32, int8):
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == meta["sha256"][path.name]
+
+    model, cfg, checkpoint = load_best(run, len(label_map), device="cpu")
+    assert checkpoint["epoch"] == meta["best_epoch"]
+    split = load_split_index("include50", "test", REPO_ROOT / "data/keypoints/v1")
+    assert not split.missing, f"Missing keypoints for {len(split.missing)} official test clips"
+    features = []
+    fs = FeatureSpec.from_spec()
+    for clip in split.items:
+        with np.load(clip.path) as arrays:
+            features.append(featurize(dict(arrays), fs, cfg, None))
+    x = np.stack(features).astype(np.float32)
+    assert list(x.shape[1:]) == meta["input"]["shape"][1:]
+    y = np.array([clip.label_id for clip in split.items])
+    actual = parity(model, fp32, int8, x, y)
+    print(json.dumps({k: v for k, v in actual.items() if k != "per_class"}, indent=2))
+    assert actual["torch_vs_fp32_max_abs_logit_diff"] < 1e-4
+    assert actual["fp32_vs_int8_top1_agreement"] >= 0.99
+    for key in ("n", "fp32_acc", "int8_acc", "fp32_vs_int8_top1_agreement"):
+        assert actual[key] == report[key]
+    assert {meta["labels"][i]: v for i, v in actual["per_class"].items()} == report["per_class"]

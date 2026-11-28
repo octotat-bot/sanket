@@ -5,7 +5,7 @@ Status: accepted (2026-11-26, demo track; thresholds provisional until Phase 6 d
 ## Context
 
 The Live page sees an endless camera stream, but the model classifies one isolated sign resampled
-to T = 64 frames (ADR 008). Something has to decide where a sign starts and ends, the app must
+to T = 84 frames (ADR 008). Something has to decide where a sign starts and ends, the app must
 not show a confident wrong word, and the model has to run in a browser.
 
 ## Decisions

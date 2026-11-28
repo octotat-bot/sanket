@@ -9,7 +9,7 @@ WEB  := cd web &&
 .PHONY: help setup models inventory lint typecheck test test-ml test-web smoke e2e build ci clean \
         samples check-video-metadata check-extractor bench-page extract upload \
         parity-fixture check-fps check-downscale setup-train typecheck-train test-train \
-        record-page import-recordings extract-include50 export-onnx collect-run report reference-clips eval-recorded
+        record-page import-recordings extract-include50 export-onnx collect-run report reference-clips eval-recorded verify-shipped
 
 help:  ## list targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-22s %s\n", $$1, $$2}'
@@ -45,6 +45,9 @@ typecheck-train:  ## mypy (strict) over everything, in the training env
 
 test-train:  ## training-loop + ONNX export tests on synthetic data (training env, low priority)
 	$(ML) $(TRAIN_ENV) nice -n 19 $(UV) run --no-sync pytest -q tests/test_train.py tests/test_export.py
+
+verify-shipped:  ## check published ONNX assets against the local checkpoint and official INCLUDE-50 test keypoints
+	$(ML) $(TRAIN_ENV) SANKET_SHIPPED_PARITY=1 $(UV) run --no-sync pytest -q -s tests/test_export.py::test_shipped_include50_parity
 
 test: test-ml test-web  ## offline unit tests (Python + web)
 

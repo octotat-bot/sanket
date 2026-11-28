@@ -37,7 +37,7 @@ webcam → downscale to 480 rows → MediaPipe Holistic → keypoints → sign s
 - **Downscale and MediaPipe**: the same 480-row resize and the same MediaPipe model bytes (pinned by
   sha256) as offline extraction, so the keypoints the model sees live match the ones it was trained on.
 - **Sign spotter**: decides when a sign starts and ends from raised, moving hands.
-- **Features**: shoulder-normalised body and hand-local coordinates, resampled to 64 frames. The same
+- **Features**: shoulder-normalised body and hand-local coordinates, resampled to 84 frames. The same
   code exists in Python (training) and TypeScript (browser), checked against shared golden files.
 - **Model**: ONNX in a Web Worker, on WebGPU when available, otherwise WebAssembly.
 
