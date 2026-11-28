@@ -324,3 +324,8 @@ and 6.64 ms p95. WASM int8 measured 1.35 ms median and 3.74 ms p95. The saved ru
 Verification: web lint, type checking, production build and 51 unit tests passed. The benchmark
 Playwright test ran the shipped WASM model. The Live-page fake-camera test recognized Bird from
 the held-out dataset clip. Real-webcam accuracy and lower-cost device throughput remain open.
+
+`make report` now writes the saved classifier timing rows into both the README and
+`reports/latest.md`, including the device, browser, model file and sample count. The report
+test covers the absence of timings and excludes extractor-only runs. The offline ML suite
+passed (145 tests), and regenerating twice produced byte-identical outputs.

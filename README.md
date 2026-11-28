@@ -26,6 +26,15 @@ Model choice, fixed before any test number was seen: higher val accuracy, ties b
 Softmax temperature: not fitted (degenerate fit (val errors: 0, optimum 0.2358 at the grid edge)); the app uses 1.0. It needs a validation set the model makes mistakes on (not the consented recordings, which are for accuracy measurement only).
 
 Session-independent, inferred signer-independent and real-webcam numbers are not measured yet (Future work). Browser latency and fps are reported only with the device they were measured on.
+
+### Browser classifier latency
+
+The worker classifies synthetic keypoint windows after warm-up. Camera capture and hand tracking are timed separately.
+
+| Device | Browser | Runtime | Model file | Windows | Median (ms) | p95 (ms) |
+|---|---|---|---|---:|---:|---:|
+| Apple M3 Pro | Chrome 158.0.8127.38 | WebGPU | `include50.fp32.onnx` | 100 | 4.37 | 6.64 |
+| Apple M3 Pro | Chrome 158.0.8127.38 | WebAssembly | `include50.int8.onnx` | 100 | 1.35 | 3.74 |
 <!-- results:end -->
 
 ## How it works

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import yaml
 
-from sanket.results import BEGIN, END, bootstrap_ci, load_runs, table
+from sanket.results import BEGIN, END, bootstrap_ci, browser_latency, load_runs, table
 
 
 def test_bootstrap_ci_brackets_the_mean_and_is_reproducible() -> None:
@@ -28,3 +28,21 @@ def test_table_is_built_only_from_result_files(tmp_path: Path) -> None:
     assert "75.0%" in md and "50.0%" in md and "n = 4" in md and "94.5%" in md
     assert "Apple M3 Pro CPU" in md
     assert BEGIN not in md and END not in md
+
+
+def test_browser_latency_uses_only_model_runs_and_preserves_device(tmp_path: Path) -> None:
+    (tmp_path / "extractor.json").write_text("{}")
+    assert browser_latency(tmp_path) == ""
+    run = {
+        "device": "Test laptop",
+        "browser": "Test browser",
+        "windows": 7,
+        "results": [
+            {"backend": "WebAssembly", "file": "demo.onnx", "median_ms": 1.25, "p95_ms": 3.75}
+        ],
+    }
+    (tmp_path / "example-model-latency.json").write_text(json.dumps(run))
+    assert (
+        "| Test laptop | Test browser | WebAssembly | `demo.onnx` | 7 | 1.25 | 3.75 |"
+        in browser_latency(tmp_path)
+    )
