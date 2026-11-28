@@ -1,0 +1,25 @@
+{
+  "measured_at": "2026-11-28T19:40:53.722Z",
+  "device": "Apple M3 Pro",
+  "browser": "Chrome 158.0.8127.38",
+  "headless": false,
+  "windows": 100,
+  "seed": 0,
+  "warmup_windows_excluded": 3,
+  "results": [
+    {
+      "preference": "auto",
+      "backend": "WebGPU",
+      "file": "include50.fp32.onnx",
+      "median_ms": 4.37,
+      "p95_ms": 6.64
+    },
+    {
+      "preference": "wasm",
+      "backend": "WebAssembly",
+      "file": "include50.int8.onnx",
+      "median_ms": 1.35,
+      "p95_ms": 3.74
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import LiveClient from "./live-client";
@@ -30,6 +31,7 @@ export default function Home() {
           Sign an Indian Sign Language word to your webcam and see it recognised as you sign. It runs entirely in your
           browser: your video never leaves this device.
         </p>
+        <Link href="/benchmark" className="mt-3 inline-block underline underline-offset-4">Benchmark this device</Link>
       </header>
 
       <LiveClient words={words} />

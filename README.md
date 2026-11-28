@@ -79,6 +79,8 @@ make ci        # lint, types, tests, MediaPipe smoke tests, production build
 cd web && pnpm build && pnpm start   # then open http://localhost:3000
 ```
 
+Open `/benchmark` to measure median and p95 classifier latency on your device. Choose the automatic runtime or WebAssembly and keep the tab visible during the run.
+
 ## Reproduce training
 
 1. `make extract-include50` downloads only the 958 INCLUDE-50 videos (HTTP range requests to
@@ -93,7 +95,7 @@ cd web && pnpm build && pnpm start   # then open http://localhost:3000
 
 The full 263-class INCLUDE; session-independent and inferred signer-independent evaluation
 (ADR 005); ablations (velocities, hand-local coordinates, mirroring, depth, model size); the
-Practice, Dictionary, model-card and Benchmark pages; a trained "no sign" class; continuous sign
+Practice, Dictionary and model-card pages; a trained "no sign" class; continuous sign
 recognition.
 
 ## Dataset credit

@@ -307,3 +307,20 @@ logged here in one line each.
 - `make test test-train` passed, including the shared Python and TypeScript preprocessing fixtures. For the extractor check, generate the fixture with `make parity-fixture`, build with `make build`, then run `cd web && pnpm exec playwright test extractor-parity.spec.ts --workers=1`. Chromium passed on native and 480-row frames. At 480 rows the hand-presence decisions agreed 96.39% of the time and the p95 hand landmark distance was 0.00697 in normalized image coordinates (limits 95% and 0.01).
 - CI exercises export on synthetic models and runs the shared preprocessing and browser extractor checks. The full shipped-model replay runs locally because it reads the training checkpoint and extracted test keypoints.
 - Phase 5 still needs a cheaper physical device's model name and measured live fps. The saved M3 Pro extractor runs and headless Chromium results measure different conditions.
+
+### Phase 5 model latency (2026-11-29)
+
+Mukund deferred the lower-cost device run. Its live FPS remains unmeasured.
+The Live page now links to `/benchmark`, which uses the same worker, verified model files and
+runtime selection. Each run times 100 seeded synthetic input windows, one at a time, after the
+worker's three warm-up windows. It reports worker-side model latency. Camera capture, tracking,
+feature generation and worker messaging are outside the timed interval.
+
+On an Apple M3 Pro in foreground Chrome 158.0.8127.38, WebGPU fp32 measured 4.37 ms median
+and 6.64 ms p95. WASM int8 measured 1.35 ms median and 3.74 ms p95. The saved run is in
+`reports/bench/2026-11-29-model-latency.json`. To repeat, start the production build, open
+`/benchmark`, enter the hardware model and run once with Automatic and once with WebAssembly.
+
+Verification: web lint, type checking, production build and 51 unit tests passed. The benchmark
+Playwright test ran the shipped WASM model. The Live-page fake-camera test recognized Bird from
+the held-out dataset clip. Real-webcam accuracy and lower-cost device throughput remain open.
