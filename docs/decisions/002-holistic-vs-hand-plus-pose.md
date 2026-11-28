@@ -398,3 +398,8 @@ stands.
 **A: `HolisticLandmarker`, GPU delegate in the browser** (CPU stays the fallback), with offline
 extraction at **480 rows** (ADR 007). `ml/configs/extract.yaml`: `extractor: holistic`,
 `extract_height: 480`. Decided by Mukund, 2026-11-25.
+
+### Lower-cost device check deferred (2026-11-29)
+
+Mukund deferred the lower-cost hardware run so Phase 5 can proceed. Live FPS on that hardware
+remains unmeasured. The M3 Pro measurements above apply only to the named device and workload.

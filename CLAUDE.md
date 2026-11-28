@@ -183,7 +183,7 @@ sanket/
 - Runtime selection: WebGPU if available, otherwise WASM (SIMD + threads where possible), and show which one is active in a small debug panel (fps, inference ms, backend).
 - **Always 480 rows into MediaPipe (ADR 007):** whatever the camera delivers, downscale each frame to 480 rows with `frameForMediaPipe` (`web/src/lib/frames/downscale.ts`: createImageBitmap, resizeQuality "high", the spec's width rule) before MediaPipe, and normalize with that processed size. This matches offline extraction (cv2.INTER_AREA at 480 rows); parity test 4 checks it.
 - **GPU warm-up at page load:** run the MediaPipe (and model) GPU path on a few dummy frames as soon as the page loads, before the camera view goes live, and show a "preparing" state until it's done (first GPU frame took 9.4 s on an M3 Pro).
-- **Before starting Phase 5:** test the live app on at least one cheaper device (a friend's laptop or an Android phone) and report the measured fps with the device name.
+- **Lower-cost device benchmark:** Mukund deferred this check on 2026-11-29. Phase 5 work can proceed. Report lower-cost device fps as unmeasured until a physical device run is available.
 - **Acceptance:** ≥ 15 fps end-to-end on a mid-range laptop (25 stretch), measured fps reported with the device name, latency numbers measured by an in-app benchmark page and reported with the device name, and a Playwright test that runs the pipeline on a pre-recorded video and checks the predicted word.
 
 ### Phase 6: Real-world test set
