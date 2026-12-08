@@ -71,7 +71,11 @@ def load_runs(runs_dir: Path) -> list[dict[str, Any]]:
     return out
 
 
-def table(runs: list[dict[str, Any]], exports: dict[str, dict[str, Any]]) -> str:
+def table(
+    runs: list[dict[str, Any]],
+    exports: dict[str, dict[str, Any]],
+    webcam: dict[str, Any] | None = None,
+) -> str:
     rows = [
         "| Model | Trained on | INCLUDE-50 test top-1 (95% CI) | top-5 | val top-1 | "
         "Session-independent | Real-webcam | Paper (best) |",
@@ -79,11 +83,18 @@ def table(runs: list[dict[str, Any]], exports: dict[str, dict[str, Any]]) -> str
     ]
     for r in runs:
         lo, hi = r["ci"]
+        real = "not measured"
+        if (
+            webcam
+            and webcam["status"] == "measured"
+            and r["name"] == exports["include50"]["run_dir"]
+        ):
+            real = f"{pct(webcam['correct'] / webcam['signs'])}, n = {webcam['signs']}"
         rows.append(
             f"| {r['arch']} (`{r['name']}`) | {r['hardware']} | "
             f"{pct(r['test']['top1'])} ({pct(lo)} to {pct(hi)}), "
             f"n = {r['test']['n']} | {pct(r['test']['top5'])} | {pct(r['val']['top1'])} | "
-            f"not measured | not measured | {pct(PAPER_INCLUDE50_TOP1)} |"
+            f"not measured | {real} | {pct(PAPER_INCLUDE50_TOP1)} |"
         )
     lines = ["\n".join(rows), ""]
     for name, e in sorted(exports.items()):
@@ -117,9 +128,8 @@ def table(runs: list[dict[str, Any]], exports: dict[str, dict[str, Any]]) -> str
             )
     lines.append("")
     lines.append(
-        "Session-independent, inferred signer-independent and real-webcam numbers are not measured "
-        "yet (Future work). Browser latency and fps are reported only with the device they were "
-        "measured on."
+        "Session-independent and inferred signer-independent accuracy remain unmeasured. "
+        "See the real-webcam evaluation for the held-out recording protocol."
     )
     return "\n".join(lines)
 
@@ -199,7 +209,10 @@ def main() -> None:
         p.stem.removeprefix("export_"): json.loads(p.read_text())
         for p in REPORTS.glob("export_*.json")
     }
-    body = table(runs, exports)
+    webcam_path = REPORTS / "real_world.json"
+    body = table(
+        runs, exports, json.loads(webcam_path.read_text()) if webcam_path.exists() else None
+    )
     latency = browser_latency(REPORTS / "bench")
     if latency:
         body += "\n\n" + latency

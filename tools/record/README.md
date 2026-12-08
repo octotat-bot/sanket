@@ -13,7 +13,8 @@ saves one JSON file per session and hands it over.
 
 ```bash
 make models                      # once: pinned MediaPipe models (sha256-checked)
-make PNPM="npx -y pnpm@12.23.0" record-page
+make reference-clips
+cd web && pnpm dev
 # open http://localhost:3000/dev/record in Chrome
 ```
 
@@ -30,7 +31,7 @@ make PNPM="npx -y pnpm@12.23.0" record-page
 5. **Save session file** (any time, and at the end): `sanket-rec-<participant>-<session>.json`.
 
 "No sign" clips are everyday movements that are not signing (resting hands, scratching the face,
-talking, typing...). They train and test the "not sure / no sign" behaviour (Phase 5 rejection).
+talking, typing...). They measure how often the shipped rule rejects everyday movements.
 
 ## Importing the files
 
@@ -43,10 +44,6 @@ as the browser), refuses files with image, video or name fields, and writes one 
 `data/realworld/<session_id>/` in the same layout as INCLUDE extraction. Session files and converted
 clips are gitignored and never committed.
 
-## Open before collecting at scale
+## Scoring
 
-- **Learning the signs.** Participants who don't know ISL need a reference for each INCLUDE-50 word.
-  The app must not show raw dataset videos (CLAUDE.md section 2). Options: the practice page's skeleton
-  animation (Phase 7, needs the extracted keypoints), or a public ISL dictionary. Decide before recording.
-- Keep a separate, untouched evaluation part if any of this data is later used for fine-tuning
-  (CLAUDE.md Phase 6).
+Save session JSON files in `data/realworld/inbox/`. Partial sessions are usable. Keep consent forms privately and separately from session files. Run `make real-world-report` to score original clips and produce the pooled report. On withdrawal, remove all local copies associated with that code and regenerate the report. These recordings are reserved for evaluation.

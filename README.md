@@ -25,7 +25,7 @@ Model choice, fixed before any test number was seen: higher val accuracy, ties b
 
 Softmax temperature: not fitted (degenerate fit (val errors: 0, optimum 0.2358 at the grid edge)); the app uses 1.0. It needs a validation set the model makes mistakes on (not the consented recordings, which are for accuracy measurement only).
 
-Session-independent, inferred signer-independent and real-webcam numbers are not measured yet (Future work). Browser latency and fps are reported only with the device they were measured on.
+Session-independent and inferred signer-independent accuracy remain unmeasured. See the real-webcam evaluation for the held-out recording protocol.
 
 ### Browser classifier latency
 

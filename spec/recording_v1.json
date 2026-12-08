@@ -17,6 +17,7 @@
     "participant",
     "reference_clips"
   ],
+  "consent_text_sha256": "2dc7220ac30bf3eebc866e53914532d28274e40fb7310c495dc3a872c97f0dca",
   "consent_required": [
     "version",
     "accepted_at",

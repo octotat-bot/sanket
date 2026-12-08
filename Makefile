@@ -136,3 +136,8 @@ upload:  ## upload keypoints as a PRIVATE Kaggle dataset: make upload KAGGLE_DAT
 
 clean:
 	rm -rf web/.next web/test-results web/playwright-report ml/.pytest_cache ml/.mypy_cache ml/.ruff_cache
+
+.PHONY: real-world-report
+real-world-report:  ## regenerate pooled webcam results from consented local session files
+	$(ML) $(UV) run --no-sync python -m sanket.real_world
+	$(MAKE) report
