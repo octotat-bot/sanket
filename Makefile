@@ -82,6 +82,7 @@ check-extractor: samples models  ## ADR 002 measure (a): Holistic vs Hand+Pose o
 
 parity-fixture: models  ## decode an INCLUDE-50 test video + Python reference for the browser parity tests
 	$(ML) $(UV) run python -m sanket.checks.browser_parity_fixture
+	$(ML) $(UV) run python -m sanket.checks.live_fixture
 
 check-fps: models  ## evidence for ADR 002's fps rule (needs: make samples)
 	$(ML) $(UV) run python -m sanket.checks.fps_sensitivity --extractor holistic

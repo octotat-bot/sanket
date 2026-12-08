@@ -1,8 +1,6 @@
 // Phase 5 check: the real exported model recognises a real INCLUDE *test-split* sign fed through
 // Chromium's fake camera (a .y4m made from the video, padded with still frames before and after).
-// Local-only until CI builds the .y4m: skipped when the file is missing. The video never leaves
-// ml/.cache (gitignored).
-import { existsSync } from "node:fs";
+// The parity-fixture target and CI generate the .y4m under gitignored ml/.cache.
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
@@ -15,7 +13,6 @@ test.use({
 });
 
 test("the shipped model recognises an INCLUDE test-split sign through the Live page", async ({ page }) => {
-  test.skip(!existsSync(y4m) || !existsSync(resolve(__dirname, "../../public/models/include50.labels.json")), "needs the .y4m and the exported model");
   page.on("console", (m) => m.type() === "error" && console.log("[page]", m.text()));
   await page.goto("/");
   await page.getByRole("button", { name: "Start camera" }).click({ timeout: 90_000 });
