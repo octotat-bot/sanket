@@ -329,3 +329,25 @@ the held-out dataset clip. Real-webcam accuracy and lower-cost device throughput
 `reports/latest.md`, including the device, browser, model file and sample count. The report
 test covers the absence of timings and excludes extractor-only runs. The offline ML suite
 passed (145 tests), and regenerating twice produced byte-identical outputs.
+
+### Phase 5 live throughput and portfolio evidence (2026-12-08)
+
+The new `/benchmark/live` page times the production camera, tracker, spotter and worker together. It counts processed frames and completed classifier decisions over wall time, after warm-up. Interrupted and empty runs produce no result. The measurement JSON contains device information and counts. See [ADR 010](docs/decisions/010-live-throughput.md).
+
+On a MacBook Pro (Apple M3 Pro), foreground Chrome 158.0.8127.108 processed 683 frames in 30.01 seconds with five completed predictions, **22.8 fps**. Input was the held-out INCLUDE-50 Bird clip looping through a virtual camera. The test waited for the word Bird before starting the timer. The GPU tracker and WebGPU classifier were active. This measures replay throughput. Physical-webcam throughput on a mid-range laptop and real-webcam accuracy remain open. Mukund previously deferred the lower-cost device run.
+
+To reproduce with the production build on a machine with Chrome installed:
+
+```bash
+make setup models parity-fixture build
+cd web
+SANKET_BENCH_DEVICE="<your hardware model>" SANKET_BENCH_OUTPUT="$PWD/replay.json" pnpm exec playwright test live-benchmark.spec.ts --workers=1
+```
+
+The fixture target generates the virtual-camera input from the same held-out frames as the extractor parity test. CI now generates this input before Playwright runs the Live-page recognition test. The [saved run](reports/bench/2026-12-08-live-throughput.json) feeds `make report`. [Resume and portfolio copy](docs/portfolio.md) uses the official test result and named-device measurements.
+
+Phase 5 is awaiting Mukund's review. Phase 6 requires consented participant recordings and an untouched evaluation set.
+
+**Camera recovery and verification (2026-12-09).** Live retries a temporary `NotReadableError` once. It releases a stream if the user leaves during startup. Playwright exercised successful recovery, persistent busy, missing camera and denied permission, and checked outgoing requests for uploads. To repeat these checks, run `cd web && pnpm exec playwright test live.spec.ts --workers=1` after building.
+
+The offline Python suite passed 146 tests, the training suite passed 16, and the web unit suite passed 51. Lint, type checks and the production build passed. `make verify-shipped` reproduced 188/192 correct predictions and 192/192 fp32–int8 agreement. `make report` reproduced both Markdown outputs byte-for-byte.
