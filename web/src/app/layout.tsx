@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
+import Navigation from "./navigation";
 
 // Self-hosted by next/font at build time: served from our own origin (CSP connect-src 'self').
 const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col"><Navigation />{children}</body>
     </html>
   );
 }

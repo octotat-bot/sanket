@@ -357,3 +357,9 @@ The offline Python suite passed 146 tests, the training suite passed 16, and the
 ### Phase 6 evaluation pipeline (2026-12-09)
 
 Mukund approved the remaining phases together and kept the lower-cost device run deferred. The private recorder is ready. Save consented participant JSONs in the gitignored `data/realworld/inbox/`. `make real-world-report` checks consent text and extractor compatibility, deduplicates partial saves, evaluates the frozen classifier on original clips and regenerates the public aggregate results. It emits no participant identifiers. The consent limits these recordings to evaluation. The pooled-report test passes with synthetic sessions. Real recordings and failure analysis remain pending. See [real-world evaluation](reports/real_world.md).
+
+### Phase 7 demo app (2026-12-09)
+
+Live, Practice, Dictionary, Model card and Benchmark now share navigation. `make skeletons` regenerates one timed 2D animation per INCLUDE-50 word exclusively from training clips. The reference provenance test validates every shipped animation. Dictionary supports search, category filtering, mirror and pause. Practice evaluates attempts through the Live model, displays feedback and stores a streak locally. The model-card page reads committed evaluation files, including actual confusion pairs and webcam-measurement status. [ADR 011](docs/decisions/011-practice-references.md) records the choices.
+
+A held-out Bird clip exercised dictionary → practice → camera → accepted match → streak after reload. The mobile viewport, reduced-motion and empty-search test passed. Phase 6 participant collection and physical-device measurements remain open.

@@ -13,12 +13,12 @@ export default function Home() {
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 lg:py-12">
       <header className="mb-8 max-w-3xl">
-        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Sanket</h1>
+        <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Live recognition</h1>
         <p className="mt-3 text-xl leading-relaxed text-muted">
           Sign an Indian Sign Language word to your webcam and see it recognised as you sign. It runs entirely in your
           browser: your video never leaves this device.
         </p>
-        <Link href="/benchmark" className="mt-3 inline-block underline underline-offset-4">Benchmark this device</Link>
+        <Link href="/dictionary" className="mt-3 inline-block underline underline-offset-4">Browse the sign dictionary</Link>
       </header>
 
       <LiveClient words={words} />

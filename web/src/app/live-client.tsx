@@ -82,7 +82,9 @@ const CAMERA_HELP: Partial<Record<Camera, string>> = {
   failed: "The camera could not start. Reload the page and try again.",
 };
 
-export default function LiveClient({ words, benchmark = false }: { words: Word[]; benchmark?: boolean }) {
+export default function LiveClient({ words, benchmark = false, onDecision }: { words: Word[]; benchmark?: boolean; onDecision?: (d: Decision) => void }) {
+  const decisionListener = useRef(onDecision);
+  useEffect(() => { decisionListener.current = onDecision; }, [onDecision]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const landmarkerRef = useRef<HolisticLandmarker | null>(null);
@@ -262,6 +264,7 @@ export default function LiveClient({ words, benchmark = false }: { words: Word[]
       setSegments((ss) => ss.map((x) => (x.n === n ? { ...x, decision: d } : x)));
       counts.current.predictions++;
       setHeard(item);
+      decisionListener.current?.(d);
       if (d.accepted) setHistory((h) => [item, ...h].slice(0, 8));
     } finally {
       busyRef.current = false;

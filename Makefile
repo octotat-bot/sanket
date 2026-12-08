@@ -141,3 +141,7 @@ clean:
 real-world-report:  ## regenerate pooled webcam results from consented local session files
 	$(ML) $(UV) run --no-sync python -m sanket.real_world
 	$(MAKE) report
+
+.PHONY: skeletons
+skeletons:  ## rebuild public reference animations from extracted INCLUDE-50 training landmarks
+	$(ML) $(UV) run --no-sync python -m sanket.data.skeletons

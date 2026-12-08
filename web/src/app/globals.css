@@ -60,3 +60,48 @@ body {
     transition: none !important;
   }
 }
+
+.site-header { border-bottom: 1px solid var(--line); background: #181622; }
+.site-bar { max-width: 80rem; margin: auto; padding: .65rem clamp(1.2rem,4vw,3rem); display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.brand { display: inline-flex; align-items: center; gap: .5rem; font: 750 1.6rem var(--font-display), sans-serif; letter-spacing: -.04em; }
+.brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .7rem; background: var(--saffron); color: var(--ink); font-size: 2rem; line-height: 1; }
+.site-bar nav { display: flex; flex-wrap: wrap; gap: .2rem; }
+.site-bar nav a { border-radius: .5rem; padding: .55rem .7rem; color: #ccc6da; }
+.site-bar nav a[aria-current=page], .site-bar nav a:hover { background: var(--surface); color: var(--paper); }
+.page-shell { width: min(100%,76rem); margin: 0 auto; padding: clamp(2rem,5vw,4rem) clamp(1.2rem,4vw,3rem); }
+.page-title { font-family: var(--font-display),sans-serif; font-size: clamp(2.4rem,6vw,4.8rem); font-weight: 750; line-height: 1.02; letter-spacing: -.055em; }
+.intro { color: #c1bbd1; max-width: 42rem; margin: 1rem 0 2rem; font-size: 1.15rem; }
+.dictionary-layout { display: grid; grid-template-columns: minmax(13rem, .8fr) minmax(0,1.4fr); align-items: start; gap: clamp(1.1rem,4vw,3.5rem); }
+.field { display: grid; gap: .4rem; font-weight: 650; margin-bottom: .8rem; }
+.field input,.field select { padding: .65rem .8rem; font-weight: 400; border-radius: .5rem; background: var(--surface); border: 1px solid #605874; color: var(--paper); width: 100%; }
+.control, .action { display: inline-block; border-radius: .55rem; font-weight: 700; padding: .55rem .95rem; }
+.control { border: 1px solid #655c77; background: var(--surface); }
+.action { background: var(--saffron); color: var(--ink); }
+.word-list { max-height: 26rem; overflow-y: auto; border-block: 1px solid var(--line); }
+.word-list button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .7rem .75rem; text-align: left; border-bottom: 1px solid var(--line); }
+.word-list button[aria-pressed=true] { background: var(--surface); box-shadow: inset 3px 0 var(--teal); }
+.skeleton-card { border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; background: #1b1929; }
+.skeleton-stage { position: relative; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 54%,#322b46,transparent 70%), #191722; }
+.skeleton-stage canvas { display: block; width: min(100%,25rem); aspect-ratio: 1; }
+.skeleton-stage p { position: absolute; inset-inline: 1rem; text-align: center; }
+.pipeline { display: flex; flex-wrap: wrap; gap: .6rem; margin: 2rem 0; }
+.pipeline li { background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; padding: .55rem .9rem; }
+.card-section { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.5rem; }
+.card-section h2 { font: 700 1.8rem var(--font-display),sans-serif; }
+.card-section p { color: #c1bbd1; max-width: 52rem; margin: .8rem 0 1.2rem; }
+.card-section a { text-decoration: underline; text-underline-offset: .2em; }
+.card-section table { max-width: 52rem; width: 100%; border-collapse: collapse; }
+.card-section th,.card-section td { text-align: left; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.metric-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: .75rem; margin: 1.4rem 0; }
+.metric-grid div { background: var(--surface); padding: 1rem; border-radius: .7rem; }
+.metric-grid strong,.metric-grid span { display: block; }
+.metric-grid strong { font: 700 clamp(1.4rem,4vw,2.8rem) var(--font-display),sans-serif; color: var(--saffron); }
+.metric-grid span { font-size: .9rem; color: #c8c2d5; }
+.pairs { display: flex; flex-wrap: wrap; gap: .6rem; }
+.pairs li { border: 1px solid var(--line); padding: .5rem .85rem; border-radius: .5rem; }
+@media (max-width: 700px) {
+  .dictionary-layout { grid-template-columns: 1fr; }
+  .word-list { max-height: 10rem; }
+  .site-bar nav a { padding: .5rem .4rem; font-size: .9rem; }
+  .metric-grid { grid-template-columns: 1fr; }
+}
