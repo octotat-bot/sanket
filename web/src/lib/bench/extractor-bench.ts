@@ -1,3 +1,4 @@
+import { webglRenderer as readWebglRenderer } from "../mediapipe/renderer";
 // ADR 002, measure (b): landmark extraction speed in a real browser.
 // Runs Holistic vs Hand+Pose, each on the GPU and CPU delegates, on live video frames.
 //
@@ -287,14 +288,7 @@ export interface DeviceInfo {
 }
 
 export async function deviceInfo(): Promise<DeviceInfo> {
-  let webglRenderer: string | null = null;
-  try {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    const ext = gl?.getExtension("WEBGL_debug_renderer_info");
-    webglRenderer = gl && ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : null;
-  } catch {
-    webglRenderer = null;
-  }
+  const webglRenderer = readWebglRenderer();
   let webgpuAdapter: string | null = null;
   const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
   if (gpu) {

@@ -6,6 +6,8 @@
 import { HolisticLandmarker, type HolisticLandmarkerResult, type NormalizedLandmark } from "@mediapipe/tasks-vision";
 import type { VerifiedModel, WasmFileset } from "./assets";
 
+import { softwareRenderer, webglRenderer } from "./renderer";
+
 export type Delegate = "GPU" | "CPU";
 export const N_POSE = 25; // spec stored.pose.indices = 0..24
 export const N_HAND = 21;
@@ -19,13 +21,17 @@ export interface StoredFrame {
   right_present: boolean;
 }
 
-/** Create Holistic in VIDEO mode, GPU first and CPU as fallback. Returns the delegate in use. */
+/** Prefer hardware tracking when available. A software WebGL driver emulates GPU kernels on the CPU. */
 export async function createHolistic(
   fileset: WasmFileset,
   models: Record<string, VerifiedModel>,
   prefer: Delegate = "GPU",
 ): Promise<{ landmarker: HolisticLandmarker; delegate: Delegate }> {
-  const order: Delegate[] = prefer === "GPU" ? ["GPU", "CPU"] : ["CPU"];
+  const order: Delegate[] = ["CPU"];
+  if (prefer === "GPU") {
+    if (softwareRenderer(webglRenderer())) order.push("GPU");
+    else order.unshift("GPU");
+  }
   let lastError: unknown;
   for (const delegate of order) {
     try {

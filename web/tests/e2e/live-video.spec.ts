@@ -12,6 +12,14 @@ test.use({
   },
 });
 
+test.afterEach(async ({ page }, info) => {
+  if (info.status === info.expectedStatus) return;
+  for (const id of ["debug", "segments"]) {
+    const panel = page.getByTestId(id);
+    if (await panel.isVisible()) console.log(id, await panel.innerText());
+  }
+});
+
 test("the shipped model recognises an INCLUDE test-split sign through the Live page", async ({ page }) => {
   page.on("console", (m) => m.type() === "error" && console.log("[page]", m.text()));
   await page.goto("/");

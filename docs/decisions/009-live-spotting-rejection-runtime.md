@@ -45,3 +45,9 @@ spec version differs from the app's (training/serving skew).
 - The thresholds are hand-set; tune them on the real-webcam recordings (Phase 6) and report the
   values used. A signer who keeps their hands raised between signs ends signs by stillness only.
 - Two signs without a pause merge into one clip (capped at 4 s).
+
+### Software-rendered WebGL (2026-12-09)
+
+The Linux browser tests reached the camera page but timed out without an accepted sign. In headless Chromium on the M3 Pro, the GPU tracker took about 280 ms per replay frame with SwiftShader, a software renderer. Foreground Chrome on the same machine reported the Apple Metal renderer.
+
+When the browser explicitly identifies a software rasterizer, Live and the recorder try the Holistic CPU delegate first. Hardware and unidentified renderers keep GPU-first selection. If the preferred delegate fails to initialize, the other delegate is tried. This keeps the pinned model and sign boundaries consistent across devices. Renderer names are available only when the browser exposes the [WebGL renderer information extension](https://developer.mozilla.org/en-US/docs/Web/API/WEBGL_debug_renderer_info).
