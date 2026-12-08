@@ -3,7 +3,15 @@ from pathlib import Path
 
 import yaml
 
-from sanket.results import BEGIN, END, bootstrap_ci, browser_latency, load_runs, table
+from sanket.results import (
+    BEGIN,
+    END,
+    bootstrap_ci,
+    browser_latency,
+    live_throughput,
+    load_runs,
+    table,
+)
 
 
 def test_bootstrap_ci_brackets_the_mean_and_is_reproducible() -> None:
@@ -46,3 +54,19 @@ def test_browser_latency_uses_only_model_runs_and_preserves_device(tmp_path: Pat
         "| Test laptop | Test browser | WebAssembly | `demo.onnx` | 7 | 1.25 | 3.75 |"
         in browser_latency(tmp_path)
     )
+
+
+def test_live_throughput_uses_completed_frames_and_names_the_source(tmp_path: Path) -> None:
+    assert live_throughput(tmp_path) == ""
+    run = {
+        "device": "Test laptop",
+        "browser": "Test browser",
+        "source": "Recorded clip",
+        "tracker": "GPU",
+        "backend": "wasm",
+        "frames": 600,
+        "elapsed_ms": 32000,
+        "predictions": 4,
+    }
+    (tmp_path / "test-live-throughput.json").write_text(json.dumps(run))
+    assert "Recorded clip | GPU / wasm | 600 | 32.00 | 4 | 18.8 |" in live_throughput(tmp_path)

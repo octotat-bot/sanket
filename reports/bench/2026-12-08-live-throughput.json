@@ -1,0 +1,12 @@
+{
+  "device": "MacBook Pro (Apple M3 Pro)",
+  "frames": 683,
+  "predictions": 5,
+  "elapsed_ms": 30006.40999996662,
+  "tracker": "GPU",
+  "backend": "webgpu",
+  "browser": "Chrome 158.0.8127.108",
+  "measured_at": "2026-12-08T09:38:38.348Z",
+  "source": "INCLUDE-50 Bird test clip via Chromium fake camera",
+  "headless": false
+}

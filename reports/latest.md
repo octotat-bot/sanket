@@ -23,3 +23,11 @@ The worker classifies synthetic keypoint windows after warm-up. Camera capture a
 |---|---|---|---|---:|---:|---:|
 | Apple M3 Pro | Chrome 158.0.8127.38 | WebGPU | `include50.fp32.onnx` | 100 | 4.37 | 6.64 |
 | Apple M3 Pro | Chrome 158.0.8127.38 | WebAssembly | `include50.int8.onnx` | 100 | 1.35 | 3.74 |
+
+### Live pipeline throughput
+
+Processed camera frames per elapsed second while spotting and classifying signs. Each row names the camera source. Physical-webcam throughput on a lower-cost device remains unmeasured.
+
+| Device | Browser | Camera source | Tracker / classifier | Frames | Seconds | Predictions | FPS |
+|---|---|---|---|---:|---:|---:|---:|
+| MacBook Pro (Apple M3 Pro) | Chrome 158.0.8127.108 | INCLUDE-50 Bird test clip via Chromium fake camera | GPU / webgpu | 683 | 30.01 | 5 | 22.8 |

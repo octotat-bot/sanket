@@ -35,6 +35,14 @@ The worker classifies synthetic keypoint windows after warm-up. Camera capture a
 |---|---|---|---|---:|---:|---:|
 | Apple M3 Pro | Chrome 158.0.8127.38 | WebGPU | `include50.fp32.onnx` | 100 | 4.37 | 6.64 |
 | Apple M3 Pro | Chrome 158.0.8127.38 | WebAssembly | `include50.int8.onnx` | 100 | 1.35 | 3.74 |
+
+### Live pipeline throughput
+
+Processed camera frames per elapsed second while spotting and classifying signs. Each row names the camera source. Physical-webcam throughput on a lower-cost device remains unmeasured.
+
+| Device | Browser | Camera source | Tracker / classifier | Frames | Seconds | Predictions | FPS |
+|---|---|---|---|---:|---:|---:|---:|
+| MacBook Pro (Apple M3 Pro) | Chrome 158.0.8127.108 | INCLUDE-50 Bird test clip via Chromium fake camera | GPU / webgpu | 683 | 30.01 | 5 | 22.8 |
 <!-- results:end -->
 
 ## How it works
@@ -88,7 +96,7 @@ make ci        # lint, types, tests, MediaPipe smoke tests, production build
 cd web && pnpm build && pnpm start   # then open http://localhost:3000
 ```
 
-Open `/benchmark` to measure median and p95 classifier latency on your device. Choose the automatic runtime or WebAssembly and keep the tab visible during the run.
+Open `/benchmark` for classifier latency or `/benchmark/live` for camera-to-prediction throughput. For the live run, enter your device model, start the camera, select **Measure live frame rate**, and sign several words with a pause between them. Keep the tab visible. You can save the frame count, elapsed time and completed prediction count locally. See [the measurement method](docs/decisions/010-live-throughput.md).
 
 ## Reproduce training
 
