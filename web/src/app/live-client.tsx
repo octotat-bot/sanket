@@ -186,6 +186,7 @@ export default function LiveClient({ words, benchmark = false }: { words: Word[]
         runningRef.current = false;
         spotterRef.current?.reset();
         setPaused(true);
+        setCamera((c) => c === "starting" ? "off" : c);
       } else if (streamRef.current && video && !runningRef.current) {
         runningRef.current = true;
         setPaused(false);
@@ -324,15 +325,29 @@ export default function LiveClient({ words, benchmark = false }: { words: Word[]
   async function startCamera() {
     const video = videoRef.current;
     if (!video || boot.phase !== "ready") return;
+    const session = generation.current;
+    const current = () => generation.current === session && !document.hidden;
+    const request = () => navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
+      audio: false,
+    });
     setCamera("starting");
+    let stream: MediaStream | null = null;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
-        audio: false,
-      });
-      streamRef.current = stream;
+      try {
+        stream = await request();
+      } catch (e) {
+        // A recently released camera can briefly be unreadable. Give it one chance to reopen.
+        if (!(e instanceof DOMException && e.name === "NotReadableError")) throw e;
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        if (!current()) return;
+        stream = await request();
+      }
+      if (!current()) return;
       video.srcObject = stream;
       await video.play();
+      if (!current()) return;
+      streamRef.current = stream;
       setCamera("on");
       runningRef.current = true;
       setPaused(false);
@@ -340,8 +355,12 @@ export default function LiveClient({ words, benchmark = false }: { words: Word[]
       statsRef.current.since = performance.now();
       loop(video);
     } catch (e) {
-      console.error("camera start failed:", e);
-      setCamera(cameraError(e));
+      if (current()) setCamera(cameraError(e));
+    } finally {
+      if (stream && streamRef.current !== stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        if (video.srcObject === stream) video.srcObject = null;
+      }
     }
   }
 

@@ -23,7 +23,9 @@ async function serveFixture(page: Page, mutateMeta?: (m: Record<string, unknown>
 
 test("live page: warms up, starts the camera, runs the pipeline, stays on its own origin", async ({ page, baseURL }) => {
   const foreign: string[] = [];
+  const uploads: string[] = [];
   page.on("request", (r) => {
+    if (r.postDataBuffer()?.length) uploads.push(r.url());
     if (!r.url().startsWith(baseURL!) && !r.url().startsWith("data:") && !r.url().startsWith("blob:")) foreign.push(r.url());
   });
   page.on("console", (m) => m.type() === "error" && console.log("[page]", m.text()));
@@ -42,7 +44,46 @@ test("live page: warms up, starts the camera, runs the pipeline, stays on its ow
   await expect.poll(async () => Number((await dbg.innerText()).match(/([\d.]+) fps/)?.[1] ?? 0), { timeout: 20_000 }).toBeGreaterThan(0.5); // CI runner (no GPU) ~2 fps
   await page.getByRole("button", { name: "Stop camera" }).click();
   await expect(start).toBeVisible();
+  // Reproduce a transient camera-busy error. The retry still opens Chromium's real fake device.
+  await page.evaluate(() => {
+    const media = navigator.mediaDevices;
+    const request = media.getUserMedia.bind(media);
+    media.getUserMedia = () => {
+      media.getUserMedia = request;
+      return Promise.reject(new DOMException("Camera restarting", "NotReadableError"));
+    };
+  });
+  await start.click();
+  await expect(page.getByRole("button", { name: "Stop camera" })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Stop camera" }).click();
   expect(foreign).toEqual([]);
+  expect(uploads).toEqual([]);
+});
+
+test("live explains denied, missing and persistently busy cameras on successive attempts", async ({ page }) => {
+  await serveFixture(page);
+  await page.goto("/");
+  const start = page.getByRole("button", { name: "Start camera" });
+  await expect(start).toBeVisible({ timeout: 90_000 });
+
+  for (const [error, message, expectedCalls] of [
+    ["NotAllowedError", "Camera access is blocked", 1],
+    ["NotFoundError", "No camera was found", 1],
+    ["NotReadableError", "The camera is in use", 2],
+  ] as const) {
+    await page.evaluate((name) => {
+      const video = document.querySelector("video")!;
+      video.dataset.attempts = "0";
+      navigator.mediaDevices.getUserMedia = async () => {
+        video.dataset.attempts = String(Number(video.dataset.attempts) + 1);
+        throw new DOMException("Simulated capture failure", name);
+      };
+    }, error);
+    await start.click();
+    await expect(page.getByRole("region", { name: "Live recognition" }).getByRole("alert")).toContainText(message);
+    await expect(page.locator("video")).toHaveAttribute("data-attempts", String(expectedCalls));
+    await expect(start).toBeEnabled();
+  }
 });
 
 test("live page refuses a model whose labels don't match the vocabulary", async ({ page }) => {
