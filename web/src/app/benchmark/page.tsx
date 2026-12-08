@@ -3,13 +3,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import Link from "next/link";
 import Benchmark from "./benchmark";
+import { words } from "@/lib/vocabulary";
 
 export default function BenchmarkPage() {
-  const vocab: { words: { id: number; label: string }[] } = JSON.parse(
-    readFileSync(resolve(process.cwd(), "../spec/vocab_include50.json"), "utf8"),
-  );
   const spec: { spec_version: string } = JSON.parse(readFileSync(resolve(process.cwd(), "../spec/keypoints.json"), "utf8"));
-  const labels = [...vocab.words].sort((a, b) => a.id - b.id).map((word) => word.label);
+  const labels = [...words].sort((a, b) => a.id - b.id).map((word) => word.label);
   const hash = createHash("sha256").update(JSON.stringify(labels)).digest("hex");
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-12">
@@ -19,6 +17,7 @@ export default function BenchmarkPage() {
         Time the sign classifier on this device using synthetic keypoints. Each measurement covers
         one window in the inference worker. Camera capture and hand tracking are outside this timing.
       </p>
+      <Link href="/benchmark/live" className="underline underline-offset-4">Measure camera-to-prediction frame rate</Link>
       <Benchmark labelsHash={hash} specVersion={spec.spec_version} />
     </main>
   );

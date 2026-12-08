@@ -13,6 +13,9 @@ import { DEFAULT_SPOTTER, Spotter, type SpotterState } from "@/lib/live/spotter"
 import { loadFileset, loadSpec, loadVerifiedModels } from "@/lib/mediapipe/assets";
 import { createHolistic, toStoredFrame, type Delegate, type StoredFrame } from "@/lib/mediapipe/holistic";
 
+import type { Word } from "@/lib/vocabulary";
+import Throughput from "./benchmark/live/throughput";
+
 const MODEL_META_URL = "/models/include50.labels.json";
 
 // DEV ONLY reference clips. NODE_ENV is inlined at build time, so production builds contain
@@ -25,13 +28,6 @@ type Boot =
   | { phase: "error"; message: string };
 
 type Camera = "off" | "starting" | "on" | "denied" | "missing" | "busy" | "failed";
-
-interface Word {
-  id: number;
-  label: string;
-  display: string;
-  category: string;
-}
 
 interface Stats {
   fps: number;
@@ -86,7 +82,7 @@ const CAMERA_HELP: Partial<Record<Camera, string>> = {
   failed: "The camera could not start. Reload the page and try again.",
 };
 
-export default function LiveClient({ words }: { words: Word[] }) {
+export default function LiveClient({ words, benchmark = false }: { words: Word[]; benchmark?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const landmarkerRef = useRef<HolisticLandmarker | null>(null);
@@ -95,6 +91,8 @@ export default function LiveClient({ words }: { words: Word[] }) {
   const fsRef = useRef<FeatureSpec | null>(null);
   const decideRef = useRef<DecideConfig>(DEFAULT_DECIDE);
   const streamRef = useRef<MediaStream | null>(null);
+  const counts = useRef({ frames: 0, predictions: 0 });
+  const generation = useRef(Symbol());
   const runningRef = useRef(false);
   const lastTsRef = useRef(0);
   const sizeRef = useRef<[number, number]>([640, 480]);
@@ -171,6 +169,7 @@ export default function LiveClient({ words }: { words: Word[] }) {
     })();
     return () => {
       cancelled = true;
+      generation.current = Symbol();
       runningRef.current = false;
       streamRef.current?.getTracks().forEach((t) => t.stop());
       landmarkerRef.current?.close();
@@ -183,12 +182,15 @@ export default function LiveClient({ words }: { words: Word[] }) {
     const onVisibility = () => {
       const video = videoRef.current;
       if (document.hidden) {
+        generation.current = Symbol();
         runningRef.current = false;
         spotterRef.current?.reset();
         setPaused(true);
       } else if (streamRef.current && video && !runningRef.current) {
         runningRef.current = true;
         setPaused(false);
+        statsRef.current.frames = 0;
+        statsRef.current.since = performance.now();
         loop(video);
       }
     };
@@ -244,6 +246,7 @@ export default function LiveClient({ words }: { words: Word[] }) {
       setSegments((ss) => ss.map((x) => (x.n === n ? { ...x, skipped: "busy" } : x)));
       return;
     }
+    const session = generation.current;
     busyRef.current = true;
     setRecognizing(true);
     try {
@@ -251,10 +254,12 @@ export default function LiveClient({ words }: { words: Word[] }) {
       const x = new Float32Array(rows.length * rows[0].length);
       rows.forEach((r, i) => x.set(r, i * r.length));
       const { logits, ms } = await model.run(x);
+      if (session !== generation.current) return;
       statsRef.current.inferMs = ms;
       const d = decide(logits, ready.meta.labels, decideRef.current);
       const item = { key: ++keyRef.current, decision: d };
       setSegments((ss) => ss.map((x) => (x.n === n ? { ...x, decision: d } : x)));
+      counts.current.predictions++;
       setHeard(item);
       if (d.accepted) setHistory((h) => [item, ...h].slice(0, 8));
     } finally {
@@ -265,12 +270,14 @@ export default function LiveClient({ words }: { words: Word[] }) {
 
   function loop(video: HTMLVideoElement) {
     if (!runningRef.current) return;
+    const session = generation.current;
     video.requestVideoFrameCallback(async (now) => {
       const lm = landmarkerRef.current;
-      if (!runningRef.current || !lm) return;
+      if (!runningRef.current || !lm || generation.current !== session) return;
       // Unmirrored camera frame (only the preview is mirrored, via CSS) → 480 rows → Holistic.
       const t0 = performance.now();
       const { bitmap, width, height } = await frameForMediaPipe(video, video.videoWidth, video.videoHeight);
+      if (generation.current !== session) { bitmap.close(); return; }
       sizeRef.current = [width, height];
       const ts = (lastTsRef.current = Math.max(lastTsRef.current + 1, now));
       let frame: StoredFrame | null = null;
@@ -303,6 +310,7 @@ export default function LiveClient({ words }: { words: Word[] }) {
         }
       }
       if (st.frames % 3 === 0) setDiag(diagRef.current);
+      counts.current.frames++;
       st.frames++;
       if (now - st.since >= 1000) {
         setStats({ fps: (st.frames * 1000) / (now - st.since), mpMs: st.mpMs, inferMs: st.inferMs, speed: st.speed });
@@ -327,6 +335,8 @@ export default function LiveClient({ words }: { words: Word[] }) {
       await video.play();
       setCamera("on");
       runningRef.current = true;
+      setPaused(false);
+      statsRef.current.frames = 0;
       statsRef.current.since = performance.now();
       loop(video);
     } catch (e) {
@@ -336,6 +346,7 @@ export default function LiveClient({ words }: { words: Word[] }) {
   }
 
   function stopCamera() {
+    generation.current = Symbol();
     runningRef.current = false;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
@@ -349,6 +360,9 @@ export default function LiveClient({ words }: { words: Word[] }) {
   const d = heard?.decision;
 
   return (
+    <>
+      {benchmark && <Throughput counts={counts} enabled={camera === "on" && !paused}
+        tracker={runtime?.delegate ?? ""} backend={runtime?.backend ?? ""} />}
     <section aria-label="Live recognition" className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]">
       <div>
         <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface ring-1 ring-line">
@@ -519,5 +533,6 @@ export default function LiveClient({ words }: { words: Word[] }) {
         </div>
       </div>
     </section>
+    </>
   );
 }

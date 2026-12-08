@@ -1,20 +1,7 @@
 import Link from "next/link";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { words, type Word } from "@/lib/vocabulary";
 import LiveClient from "./live-client";
 
-interface Word {
-  id: number;
-  label: string;
-  display: string;
-  category: string;
-}
-
-// Read at build time (the page is prerendered): spec/ is the single source of truth.
-const vocab = JSON.parse(readFileSync(resolve(process.cwd(), "../spec/vocab_include50.json"), "utf8")) as {
-  words: Word[];
-};
-const words = vocab.words;
 const byCategory = Object.entries(
   words.reduce<Record<string, Word[]>>((acc, w) => {
     (acc[w.category] ??= []).push(w);
@@ -61,8 +48,8 @@ export default function Home() {
           <p className="mt-3 leading-relaxed text-muted">
             Sanket recognises single, isolated ISL words from a vocabulary of {words.length}. It does not understand
             sentences or fingerspelling, and it is not a translator or a replacement for an interpreter. ISL is a full
-            language with its own grammar; this covers a tiny part of it. Accuracy on everyday webcams is lower than on
-            the lab-recorded dataset it was trained on.
+            language with its own grammar; this covers a tiny part of it. Published accuracy was measured on pre-recorded INCLUDE-50 clips.
+            Everyday webcam accuracy has yet to be measured.
           </p>
         </div>
         <div>
