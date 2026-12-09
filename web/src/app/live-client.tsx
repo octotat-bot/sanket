@@ -450,7 +450,7 @@ export default function LiveClient({ words, benchmark = false, onDecision }: { w
             </button>
           )}
         </div>
-        <div className="mt-4 min-h-12" aria-label="Recently recognised words">
+        <div role="region" className="mt-4 min-h-12" aria-label="Recently recognised words">
           {history.length > 0 && (
             <ol className="flex flex-wrap gap-2">
               {history.map((h, i) => (

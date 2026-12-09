@@ -17,4 +17,6 @@ def test_all_published_skeletons_are_timed_training_examples() -> None:
         assert len(clip["frames"]) == len(t)
         for frame in clip["frames"]:
             assert len(frame) == 49
-            assert all(p is None or len(p) == 2 and all(0 <= xy <= 512 for xy in p) for p in frame)
+            assert all(
+                p is None or (len(p) == 2 and all(0 <= xy <= 512 for xy in p)) for p in frame
+            )
