@@ -113,3 +113,11 @@ jobs:
       - name: browser MediaPipe smoke (Phase 0 gate)
         run: pnpm test:e2e
         working-directory: web
+      - name: Microsoft Edge release smoke
+        working-directory: web
+        run: |
+          pnpm exec next start -H 127.0.0.1 -p 3101 > "$RUNNER_TEMP/sanket-edge-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3101/dictionary -o /dev/null
+          node scripts/browser-check.mjs edge http://127.0.0.1:3101 "$(command -v microsoft-edge)"
