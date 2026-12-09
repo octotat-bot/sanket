@@ -12,10 +12,8 @@ saves one JSON file per session and hands it over.
 ## Running a session
 
 ```bash
-make models                      # once: pinned MediaPipe models (sha256-checked)
-make reference-clips
-cd web && pnpm dev
-# open http://localhost:3000/dev/record in Chrome
+make record-page
+# open http://127.0.0.1:3110/dev/record in Chrome
 ```
 
 1. **Paper consent first.** Print [CONSENT.md](CONSENT.md) and have the participant sign it. The paper

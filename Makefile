@@ -90,10 +90,9 @@ check-fps: models  ## evidence for ADR 002's fps rule (needs: make samples)
 check-downscale: parity-fixture  ## ADR 007: browser downscale methods vs OpenCV INTER_AREA (Chromium + Chrome)
 	$(WEB) node scripts/downscale-probe.mjs
 
-record-page: models  ## Phase 6: serve the keypoints-only recorder at /dev/record (see tools/record/)
-	$(WEB) $(PNPM) build
-	@echo "Open http://localhost:3000/dev/record in Chrome"
-	$(WEB) $(PNPM) exec next start -p 3000
+record-page: models reference-clips  ## Start the private recorder with local reference signs
+	@echo "Open http://127.0.0.1:3110/dev/record in Chrome"
+	$(WEB) $(PNPM) dev -H 127.0.0.1 -p 3110
 
 import-recordings:  ## validate + convert recorder session files: make import-recordings FILES="a.json b.json"
 	@test -n "$(FILES)" || (echo 'set FILES="path/to/sanket-rec-*.json"'; exit 1)

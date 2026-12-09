@@ -1,0 +1,166 @@
+{
+  "device": "arm64",
+  "browser": "159.0.8154.6",
+  "source": "headless Chromium, held-out Bird via virtual camera",
+  "duration_minutes": 30,
+  "samples": [
+    {
+      "elapsed_ms": 47,
+      "rss_mib": 1021,
+      "last_classified_segment": 1
+    },
+    {
+      "elapsed_ms": 60043,
+      "rss_mib": 991,
+      "last_classified_segment": 11
+    },
+    {
+      "elapsed_ms": 120005,
+      "rss_mib": 1221,
+      "last_classified_segment": 21
+    },
+    {
+      "elapsed_ms": 180015,
+      "rss_mib": 1223,
+      "last_classified_segment": 31
+    },
+    {
+      "elapsed_ms": 240046,
+      "rss_mib": 735,
+      "last_classified_segment": 41
+    },
+    {
+      "elapsed_ms": 300040,
+      "rss_mib": 1059,
+      "last_classified_segment": 52
+    },
+    {
+      "elapsed_ms": 360043,
+      "rss_mib": 1085,
+      "last_classified_segment": 62
+    },
+    {
+      "elapsed_ms": 420039,
+      "rss_mib": 1076,
+      "last_classified_segment": 72
+    },
+    {
+      "elapsed_ms": 480063,
+      "rss_mib": 993,
+      "last_classified_segment": 82
+    },
+    {
+      "elapsed_ms": 540037,
+      "rss_mib": 1010,
+      "last_classified_segment": 92
+    },
+    {
+      "elapsed_ms": 600047,
+      "rss_mib": 1018,
+      "last_classified_segment": 103
+    },
+    {
+      "elapsed_ms": 660035,
+      "rss_mib": 998,
+      "last_classified_segment": 113
+    },
+    {
+      "elapsed_ms": 720012,
+      "rss_mib": 1018,
+      "last_classified_segment": 123
+    },
+    {
+      "elapsed_ms": 780044,
+      "rss_mib": 1021,
+      "last_classified_segment": 133
+    },
+    {
+      "elapsed_ms": 840036,
+      "rss_mib": 1019,
+      "last_classified_segment": 143
+    },
+    {
+      "elapsed_ms": 900023,
+      "rss_mib": 999,
+      "last_classified_segment": 154
+    },
+    {
+      "elapsed_ms": 960048,
+      "rss_mib": 1001,
+      "last_classified_segment": 164
+    },
+    {
+      "elapsed_ms": 1020041,
+      "rss_mib": 1010,
+      "last_classified_segment": 174
+    },
+    {
+      "elapsed_ms": 1080053,
+      "rss_mib": 1010,
+      "last_classified_segment": 184
+    },
+    {
+      "elapsed_ms": 1140004,
+      "rss_mib": 990,
+      "last_classified_segment": 194
+    },
+    {
+      "elapsed_ms": 1200019,
+      "rss_mib": 1008,
+      "last_classified_segment": 205
+    },
+    {
+      "elapsed_ms": 1260009,
+      "rss_mib": 994,
+      "last_classified_segment": 215
+    },
+    {
+      "elapsed_ms": 1320012,
+      "rss_mib": 999,
+      "last_classified_segment": 225
+    },
+    {
+      "elapsed_ms": 1380048,
+      "rss_mib": 995,
+      "last_classified_segment": 235
+    },
+    {
+      "elapsed_ms": 1440003,
+      "rss_mib": 981,
+      "last_classified_segment": 245
+    },
+    {
+      "elapsed_ms": 1500039,
+      "rss_mib": 1009,
+      "last_classified_segment": 256
+    },
+    {
+      "elapsed_ms": 1560008,
+      "rss_mib": 1010,
+      "last_classified_segment": 266
+    },
+    {
+      "elapsed_ms": 1620021,
+      "rss_mib": 982,
+      "last_classified_segment": 276
+    },
+    {
+      "elapsed_ms": 1680017,
+      "rss_mib": 982,
+      "last_classified_segment": 286
+    },
+    {
+      "elapsed_ms": 1740024,
+      "rss_mib": 961,
+      "last_classified_segment": 296
+    },
+    {
+      "elapsed_ms": 1800012,
+      "rss_mib": 991,
+      "last_classified_segment": 307
+    }
+  ],
+  "rss_increase_mib": -77,
+  "rss_bound_mib": 128,
+  "passed": true
+}

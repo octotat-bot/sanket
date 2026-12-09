@@ -363,3 +363,9 @@ Mukund approved the remaining phases together and kept the lower-cost device run
 Live, Practice, Dictionary, Model card and Benchmark now share navigation. `make skeletons` regenerates one timed 2D animation per INCLUDE-50 word exclusively from training clips. The reference provenance test validates every shipped animation. Dictionary supports search, category filtering, mirror and pause. Practice evaluates attempts through the Live model, displays feedback and stores a streak locally. The model-card page reads committed evaluation files, including actual confusion pairs and webcam-measurement status. [ADR 011](docs/decisions/011-practice-references.md) records the choices.
 
 A held-out Bird clip exercised dictionary → practice → camera → accepted match → streak after reload. The mobile viewport, reduced-motion and empty-search test passed. Phase 6 participant collection and physical-device measurements remain open.
+
+### Phase 8 portfolio release (2026-12-09)
+
+The INCLUDE-50 demo is [live on Vercel Hobby](https://sanket-isl-psi.vercel.app). The repository includes the [two-minute skeleton-only walkthrough](docs/media/walkthrough.mp4), [model card](docs/model-card.md), [engineering write-up](docs/writeup.md) and [résumé bullets](docs/portfolio.md). The README links to the app and the generated measurements. `make record-page` serves the private recorder and training references on loopback.
+
+[Release verification](reports/release.md) documents the browser matrix, remaining physical-device gaps and reproduction commands. The 30-minute replay remained within its memory bound. Lighthouse accessibility scored 100 on the five main pages. Live mobile performance scored 71 under simulated throttling. Public webcam accuracy awaits Mukund's consented recordings. The agreed INCLUDE-50 demo scope leaves the full-vocabulary model, session and inferred-signer evaluations and feature ablations as future work.

@@ -17,6 +17,7 @@ data/keypoints/
 *.mov
 *.MP4
 *.mp4
+!docs/media/walkthrough.mp4
 *.npz
 
 # Experiment outputs

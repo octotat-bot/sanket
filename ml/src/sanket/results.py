@@ -78,8 +78,8 @@ def table(
 ) -> str:
     rows = [
         "| Model | Trained on | INCLUDE-50 test top-1 (95% CI) | top-5 | val top-1 | "
-        "Session-independent | Real-webcam | Paper (best) |",
-        "|---|---|---|---|---|---|---|---|",
+        "Session-independent | Inferred signer-independent | Real-webcam | Paper (best) |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for r in runs:
         lo, hi = r["ci"]
@@ -94,7 +94,7 @@ def table(
             f"| {r['arch']} (`{r['name']}`) | {r['hardware']} | "
             f"{pct(r['test']['top1'])} ({pct(lo)} to {pct(hi)}), "
             f"n = {r['test']['n']} | {pct(r['test']['top5'])} | {pct(r['val']['top1'])} | "
-            f"not measured | {real} | {pct(PAPER_INCLUDE50_TOP1)} |"
+            f"not measured | not measured | {real} | {pct(PAPER_INCLUDE50_TOP1)} |"
         )
     lines = ["\n".join(rows), ""]
     for name, e in sorted(exports.items()):

@@ -14,3 +14,9 @@ I compared a bidirectional GRU and a Transformer using the same data and preproc
 The live pipeline processed 22.8 frames per second on a MacBook Pro with an Apple M3 Pro in Chrome while replaying a held-out Bird clip through a virtual camera. Accuracy on people signing at their own webcams remains unmeasured.
 
 [Generated results](../reports/latest.md) · [Model and runtime decisions](decisions/009-live-spotting-rejection-runtime.md) · [Throughput measurement](decisions/010-live-throughput.md)
+
+## Demo and interview preparation
+
+[Live app](https://sanket-isl-psi.vercel.app) · [Captioned walkthrough](media/walkthrough.mp4) · [Engineering write-up](writeup.md)
+
+Be ready to trace one Bird prediction from camera frame to displayed word. Explain what would break if the browser mirrored the model input, why equal validation accuracy still allowed a model choice, and why a perfect fp32–int8 agreement score tells you little about a new signer. Use the real-webcam report when describing participant results.

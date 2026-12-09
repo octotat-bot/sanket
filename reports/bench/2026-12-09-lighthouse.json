@@ -1,0 +1,46 @@
+{
+  "device": "MacBook Pro (Apple M3 Pro)",
+  "lighthouse": "13.7.0",
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "form_factor": "mobile",
+  "throttling_method": "simulate",
+  "routes": {
+    "benchmark": {
+      "url": "https://sanket-isl-psi.vercel.app/benchmark",
+      "categories": {
+        "accessibility": 100
+      }
+    },
+    "dictionary": {
+      "url": "https://sanket-isl-psi.vercel.app/dictionary",
+      "categories": {
+        "accessibility": 100
+      }
+    },
+    "live": {
+      "url": "https://sanket-isl-psi.vercel.app/",
+      "categories": {
+        "performance": 71,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "timings_ms": {
+        "first-contentful-paint": 1184,
+        "largest-contentful-paint": 1184,
+        "total-blocking-time": 3003
+      }
+    },
+    "model-card": {
+      "url": "https://sanket-isl-psi.vercel.app/model-card",
+      "categories": {
+        "accessibility": 100
+      }
+    },
+    "practice": {
+      "url": "https://sanket-isl-psi.vercel.app/practice",
+      "categories": {
+        "accessibility": 100
+      }
+    }
+  }
+}

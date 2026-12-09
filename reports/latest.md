@@ -2,10 +2,10 @@
 
 Training commits: 531a45f
 
-| Model | Trained on | INCLUDE-50 test top-1 (95% CI) | top-5 | val top-1 | Session-independent | Real-webcam | Paper (best) |
-|---|---|---|---|---|---|---|---|
-| gru (`gru_include50`) | Apple M3 Pro CPU | 98.4% (96.4% to 100.0%), n = 192 | 100.0% | 100.0% | not measured | not measured | 94.5% |
-| transformer (`transformer_include50`) | Apple M3 Pro CPU | 97.9% (95.8% to 99.5%), n = 192 | 100.0% | 100.0% | not measured | not measured | 94.5% |
+| Model | Trained on | INCLUDE-50 test top-1 (95% CI) | top-5 | val top-1 | Session-independent | Inferred signer-independent | Real-webcam | Paper (best) |
+|---|---|---|---|---|---|---|---|---|
+| gru (`gru_include50`) | Apple M3 Pro CPU | 98.4% (96.4% to 100.0%), n = 192 | 100.0% | 100.0% | not measured | not measured | not measured | 94.5% |
+| transformer (`transformer_include50`) | Apple M3 Pro CPU | 97.9% (95.8% to 99.5%), n = 192 | 100.0% | 100.0% | not measured | not measured | not measured | 94.5% |
 
 Shipped model `include50` (from `transformer_include50`): ONNX fp32 2.40 MB, int8 0.80 MB. On the 192 test videos: PyTorch vs ONNX fp32 max logit difference 2.9e-06; fp32 vs int8 top-1 agreement 100.0%; accuracy fp32 97.9%, int8 97.9%.
 
